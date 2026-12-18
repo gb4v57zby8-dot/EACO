@@ -64,6 +64,10 @@ Costi, ore lavorate, rapportini, notifiche, chat, integrazioni con altri gestion
 | 18/12/2026 | Progetto spostato da `Etruria-Hack` a **`EACO`**. | Richiesta del titolare. |
 | 18/12/2026 | Materiali in ritardo e non ancora in cantiere restano visibili anche nelle settimane successive. | Non perderli di vista. |
 | 18/12/2026 | Data di ripresa lavori calcolata in automatico dalla fine della chiusura (salta la domenica). | Come "Ripresa lavori 11 gennaio" sulla lavagna. |
+| 18/12/2026 | Su telefono: **un cantiere per schermata**, si scorre col dito o si tocca la scheda colorata; menu in basso; pulsante "+" fisso; moduli a tutto schermo. | Lettura rapida in cantiere con una mano. |
+| 18/12/2026 | Filtro **giorno** (Settimana / Lun…Sab). Dal telefono l'app si apre su **oggi**; da PC sulla settimana intera. | Il team leader vuole sapere subito chi c'è oggi. |
+| 18/12/2026 | Senza segnale l'app mostra l'**ultima versione scaricata** (sola consultazione); le modifiche richiedono connessione. | Semplicità: niente sincronizzazione offline. |
+| 18/12/2026 | Indirizzo del cantiere apribile in Google Maps. | Utile agli operai in trasferta tra cantieri. |
 
 ### Da confermare
 - **Trascinamento**: proposta = trascinare le caselle dei giorni (L-M-M-G-V-S) del blocco sulla Lavagna;
@@ -76,6 +80,6 @@ Costi, ore lavorate, rapportini, notifiche, chat, integrazioni con altri gestion
 ## 3. Fasi
 
 - [x] **Fase 1** — modello dati, vista Lavagna, moduli (blocchi, eventi, materiali, cantieri, persone, chiusure).
-- [ ] **Fase 1b** — interfaccia pensata prima per il telefono + installazione come PWA.
+- [x] **Fase 1b** — interfaccia pensata prima per il telefono + installazione come PWA.
 - [ ] **Fase 2** — Calendario persone, modalità TV, copia settimana, trascinamento.
 - [ ] **Fase 3** — login e permessi (admin / ufficio tecnico / lettura), stampa A3 orizzontale, esportazione CSV.

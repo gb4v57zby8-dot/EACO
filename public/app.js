@@ -20,21 +20,37 @@ const ETICHETTE = {
 
 // ---------- API ----------
 async function api(metodo, url, corpo) {
-  const r = await fetch(url, { method: metodo, headers: corpo ? { 'Content-Type': 'application/json' } : {}, body: corpo ? JSON.stringify(corpo) : undefined });
+  let r;
+  try { r = await fetch(url, { method: metodo, headers: corpo ? { 'Content-Type': 'application/json' } : {}, body: corpo ? JSON.stringify(corpo) : undefined }); }
+  catch { throw new Error(metodo === 'GET' ? 'Nessuna connessione e nessuna copia salvata di questa settimana.' : 'Nessuna connessione: modifica non salvata. Riprova quando c\'è segnale.'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.errore || 'Errore di comunicazione');
   return j;
 }
 
 // ---------- stato ----------
-const stato = { settimana: lunedi(oggi()), dati: null, anagrafiche: null };
+// giorno: filtro su un singolo giorno (null = tutta la settimana); scheda: cantiere visibile su telefono
+const stato = { settimana: lunedi(oggi()), giorno: null, scheda: 0, dati: null, anagrafiche: null };
 const $app = document.getElementById('app');
+const TELEFONO = matchMedia('(max-width: 899px)').matches;
+if (TELEFONO) stato.giorno = oggi(); // dal telefono si parte da "oggi"
+
+// pulsante "+" fisso in basso (telefono)
+const $scelta = document.getElementById('scelta');
+document.getElementById('fab').onclick = () => $scelta.showModal();
+$scelta.addEventListener('close', () => {
+  const v = $scelta.returnValue; $scelta.returnValue = '';
+  const cantiere = stato.dati?.cantieri[stato.scheda]?.id;
+  const fn = { blocco: moduloBlocco, evento: moduloEvento, materiale: moduloMateriale }[v];
+  if (fn) fn({ cantiere_id: cantiere }).catch(e => alert(e.message));
+});
 
 // ---------- routing ----------
 function vistaCorrente() { return (location.hash.replace('#', '') || 'lavagna'); }
 window.addEventListener('hashchange', mostra);
 function mostra() {
   const v = vistaCorrente();
+  document.getElementById('fab').hidden = v !== 'lavagna';
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('attivo', a.dataset.vista === v));
   if (v === 'anagrafiche') return vistaAnagrafiche();
   return vistaLavagna();
@@ -51,6 +67,7 @@ async function vistaLavagna() {
   const chiuso = g => D.chiusure.some(c => c.data_inizio <= g && c.data_fine >= g);
   const persona = Object.fromEntries(D.persone.map(p => [p.id, p]));
   const t = oggi();
+  const G = giorni.includes(stato.giorno) ? stato.giorno : null; // filtro giorno (null = tutta la settimana)
 
   const banner = D.chiusure.map(c => {
     let ripresa = piu(c.data_fine, 1); if (d2(ripresa).getUTCDay() === 0) ripresa = piu(ripresa, 1);
@@ -58,20 +75,21 @@ async function vistaLavagna() {
   }).join('');
 
   const colonne = D.cantieri.map(c => {
-    const blocchi = D.blocchi.filter(b => b.cantiere_id === c.id);
-    const eventi = D.eventi.filter(e => e.cantiere_id === c.id);
+    const blocchi = D.blocchi.filter(b => b.cantiere_id === c.id && (!G || (b.data_inizio <= G && b.data_fine >= G)));
+    const eventi = D.eventi.filter(e => e.cantiere_id === c.id && (!G || e.data === G));
     const materiali = D.materiali.filter(m => m.cantiere_id === c.id);
     return `
-    <section class="colonna" style="--c:${esc(c.colore)}">
+    <section class="colonna" style="--c:${esc(c.colore)}" data-cantiere="${c.id}">
       <header>
         <h2>${esc(c.nome)}</h2>
-        <button class="piu" title="Nuovo blocco" data-azione="nuovo-blocco" data-cantiere="${c.id}">+</button>
+        <button class="piu" title="Nuovo blocco" aria-label="Nuovo blocco ${esc(c.nome)}" data-azione="nuovo-blocco" data-cantiere="${c.id}">+</button>
       </header>
-      ${blocchi.length ? '' : '<p class="vuoto">Nessun blocco questa settimana</p>'}
+      ${c.indirizzo ? `<a class="indirizzo" href="https://maps.google.com/?q=${encodeURIComponent(c.indirizzo)}" target="_blank" rel="noopener">📍 ${esc(c.indirizzo)}</a>` : ''}
+      ${blocchi.length ? '' : `<p class="vuoto">Nessun blocco ${G ? 'in questo giorno' : 'questa settimana'}</p>`}
       ${blocchi.map(b => `
         <article class="blocco" data-azione="blocco" data-id="${b.id}">
           <div class="date">Dal ${gm(b.data_inizio)} al ${gm(b.data_fine)}</div>
-          <div class="giorni">${giorni.map(g => `<span class="${b.data_inizio <= g && b.data_fine >= g ? 'pieno' : ''} ${chiuso(g) ? 'chiuso' : ''}" title="${giorno(g)} ${gm(g)}">${giorno(g)[0]}</span>`).join('')}</div>
+          <div class="giorni">${giorni.map(g => `<span class="${b.data_inizio <= g && b.data_fine >= g ? 'pieno' : ''} ${chiuso(g) ? 'chiuso' : ''} ${g === G ? 'scelto' : ''}" title="${giorno(g)} ${gm(g)}">${giorno(g)[0]}</span>`).join('')}</div>
           ${b.persone.length ? `<ul class="persone">${b.persone.map(pid => persona[pid]).filter(Boolean).map(p => `<li class="${p.tipo}">${esc(p.nome)}</li>`).join('')}</ul>` : '<p class="nessuno">Nessuna persona assegnata</p>'}
           ${b.lavorazioni.length ? `<ul class="lavorazioni">${b.lavorazioni.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
           ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}
@@ -83,8 +101,8 @@ async function vistaLavagna() {
       ${materiali.length ? `<h3>Materiali</h3><ul class="materiali">${materiali.map(m => {
         const ritardo = m.entro && m.entro < t && m.stato !== 'in_cantiere';
         return `<li class="${ritardo ? 'ritardo' : ''}" data-azione="materiale" data-id="${m.id}">
-          <span class="quando">${m.entro ? 'entro ' + gm(m.entro) : 'senza data'}</span>
-          ${esc(m.descrizione)}${m.fornitore ? ` <i>(${esc(m.fornitore)})</i>` : ''}
+          <span class="testo"><span class="quando">${m.entro ? 'entro ' + gm(m.entro) : 'senza data'}</span>
+          ${esc(m.descrizione)}${m.fornitore ? ` <i>(${esc(m.fornitore)})</i>` : ''}</span>
           <button class="stato ${m.stato}" data-azione="cambia-stato" data-id="${m.id}" title="Tocca per cambiare stato">${ETICHETTE.stato[m.stato]}</button>
         </li>`; }).join('')}</ul>` : ''}
     </section>`;
@@ -93,23 +111,45 @@ async function vistaLavagna() {
   $app.innerHTML = `
     <div class="comandi">
       <div class="settimana">
-        <button data-azione="sett" data-n="-7" aria-label="Settimana precedente">‹</button>
-        <strong>Settimana ${gm(D.lunedi)} – ${gm(D.sabato)}</strong>
-        <button data-azione="sett" data-n="7" aria-label="Settimana successiva">›</button>
+        <button class="freccia" data-azione="sett" data-n="-7" aria-label="Settimana precedente">‹</button>
+        <strong>${gm(D.lunedi)} – ${gm(D.sabato)}</strong>
+        <button class="freccia" data-azione="sett" data-n="7" aria-label="Settimana successiva">›</button>
         <button data-azione="oggi">Oggi</button>
       </div>
-      <div class="nuovi">
+      <div class="nuovi solo-desktop">
         <button class="primario" data-azione="nuovo-blocco">+ Blocco</button>
         <button data-azione="nuovo-evento">+ Evento</button>
         <button data-azione="nuovo-materiale">+ Materiale</button>
       </div>
     </div>
     ${banner}
-    <div class="striscia">${giorni.map(g => `<span class="${chiuso(g) ? 'chiuso' : ''} ${g === t ? 'oggi' : ''}">${giorno(g)} ${gm(g)}</span>`).join('')}</div>
-    ${D.cantieri.length
-      ? `<div class="lavagna">${colonne}</div>`
+    <div class="striscia" role="tablist" aria-label="Giorno">
+      <button class="${G ? '' : 'scelto'}" data-azione="giorno" data-g="">Settimana</button>
+      ${giorni.map(g => `<button class="${chiuso(g) ? 'chiuso' : ''} ${g === t ? 'oggi' : ''} ${g === G ? 'scelto' : ''}" data-azione="giorno" data-g="${g}"><small>${giorno(g)}</small> ${gm(g)}</button>`).join('')}
+    </div>
+    ${D.cantieri.length ? `
+      <nav class="schede" aria-label="Cantieri">${D.cantieri.map((c, i) => `<button style="--c:${esc(c.colore)}" data-azione="scheda" data-i="${i}">${esc(c.nome)}</button>`).join('')}</nav>
+      <div class="lavagna">${colonne}</div>`
       : `<p class="vuoto grande">Nessun cantiere attivo. <a href="#anagrafiche">Inserisci i cantieri</a> per iniziare.</p>`}
   `;
+  collegaSchede();
+  $app.querySelector('.striscia .scelto')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+
+// Su telefono la lavagna mostra un cantiere alla volta: si scorre col dito o si tocca la scheda.
+function collegaSchede() {
+  const lav = $app.querySelector('.lavagna'); if (!lav) return;
+  const schede = [...$app.querySelectorAll('.schede button')];
+  const evidenzia = () => {
+    const w = lav.clientWidth || 1;
+    const i = Math.min(schede.length - 1, Math.round(lav.scrollLeft / w));
+    stato.scheda = i;
+    schede.forEach((s, k) => s.classList.toggle('attiva', k === i));
+    schede[i]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
+  if (stato.scheda) lav.scrollLeft = stato.scheda * lav.clientWidth;
+  lav.addEventListener('scroll', () => { clearTimeout(lav._t); lav._t = setTimeout(evidenzia, 60); }, { passive: true });
+  evidenzia();
 }
 
 $app.addEventListener('click', async ev => {
@@ -119,8 +159,10 @@ $app.addEventListener('click', async ev => {
   const D = stato.dati;
   try {
     switch (a) {
-      case 'sett': stato.settimana = piu(stato.settimana, Number(el.dataset.n)); return vistaLavagna();
-      case 'oggi': stato.settimana = lunedi(oggi()); return vistaLavagna();
+      case 'sett': stato.settimana = piu(stato.settimana, Number(el.dataset.n)); stato.giorno = null; return vistaLavagna();
+      case 'oggi': stato.settimana = lunedi(oggi()); stato.giorno = oggi(); return vistaLavagna();
+      case 'giorno': stato.giorno = el.dataset.g || null; return vistaLavagna();
+      case 'scheda': { const lav = $app.querySelector('.lavagna'); lav.scrollTo({ left: Number(el.dataset.i) * lav.clientWidth, behavior: 'smooth' }); return; }
       case 'nuovo-blocco': return moduloBlocco({ cantiere_id: Number(el.dataset.cantiere) || undefined });
       case 'blocco': return moduloBlocco(D.blocchi.find(b => b.id === idn));
       case 'nuovo-evento': return moduloEvento({});
@@ -214,7 +256,7 @@ const spunta = (nome, etichetta, attivo) => `<label class="spunta"><input type="
 async function cantieriPerSelect(attuale) {
   const tutti = stato.dati?.cantieri && !attuale ? stato.dati.cantieri : await api('GET', '/api/cantieri');
   const lista = tutti.filter(c => c.attivo || c.id === attuale);
-  if (!lista.length) throw new Error('Inserisci prima almeno un cantiere attivo (Cantieri e persone).');
+  if (!lista.length) throw new Error('Inserisci prima almeno un cantiere attivo (Gestione).');
   return lista.map(c => [c.id, c.nome]);
 }
 const salvaOAggiorna = (tab, rec, corpo) => rec.id ? api('PUT', `/api/${tab}/${rec.id}`, corpo) : api('POST', `/api/${tab}`, corpo);
@@ -232,7 +274,7 @@ async function moduloBlocco(b = {}) {
       ${ps.map(p => `<label class="chip"><input type="checkbox" name="persone" value="${p.id}" ${assegnate.has(p.id) ? 'checked' : ''}><span>${esc(p.nome)}</span></label>`).join('')}
     </fieldset>`;
   }).join('') || '<p class="vuoto">Nessuna persona inserita.</p>';
-  const inizio = b.data_inizio || (stato.settimana > oggi() ? stato.settimana : oggi());
+  const inizio = b.data_inizio || stato.giorno || (stato.settimana > oggi() ? stato.settimana : oggi());
   apri(b.id ? 'Modifica blocco di lavoro' : 'Nuovo blocco di lavoro', `
     ${campo('Cantiere', sel('cantiere_id', cantieri, b.cantiere_id))}
     <div class="due">
@@ -256,7 +298,7 @@ async function moduloEvento(e = {}) {
   const cantieri = await cantieriPerSelect(e.cantiere_id);
   apri(e.id ? 'Modifica evento' : 'Nuovo evento', `
     <div class="due">
-      ${campo('Data', inp('data', e.data || (stato.settimana > oggi() ? stato.settimana : oggi()), 'date', 'required'))}
+      ${campo('Data', inp('data', e.data || stato.giorno || (stato.settimana > oggi() ? stato.settimana : oggi()), 'date', 'required'))}
       ${campo('Cantiere', sel('cantiere_id', cantieri, e.cantiere_id))}
     </div>
     ${campo('Tipo', sel('tipo', Object.entries(ETICHETTE.tipoEvento), e.tipo || 'arrivo_terzista'))}

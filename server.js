@@ -5,7 +5,11 @@ const db = require('./db');
 
 const app = express();
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), {
+  // il service worker e la pagina vanno sempre riletti, così gli aggiornamenti arrivano subito
+  setHeaders: (res, file) => { if (/(sw\.js|index\.html|\.webmanifest)$/.test(file)) res.setHeader('Cache-Control', 'no-cache'); },
+}));
+app.use('/api', (req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
 
 // ---------- utilità ----------
 const ISO = /^\d{4}-\d{2}-\d{2}$/;

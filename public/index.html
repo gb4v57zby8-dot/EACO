@@ -2,20 +2,40 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Lavagna Cantieri</title>
+  <meta name="theme-color" content="#5C4F45">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icone/icona.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Lavagna">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="barra">
     <h1>Lavagna Cantieri</h1>
-    <nav>
-      <a href="#lavagna" data-vista="lavagna">Lavagna</a>
-      <a href="#anagrafiche" data-vista="anagrafiche">Cantieri e persone</a>
+    <nav class="menu">
+      <a href="#lavagna" data-vista="lavagna"><span class="ico">▦</span>Lavagna</a>
+      <a href="#anagrafiche" data-vista="anagrafiche"><span class="ico">⚙</span>Gestione</a>
     </nav>
   </header>
 
   <main id="app"></main>
+
+  <button class="fab" id="fab" aria-label="Aggiungi">+</button>
+
+  <dialog id="scelta" class="foglio">
+    <form method="dialog">
+      <h2>Aggiungi</h2>
+      <button value="blocco" class="primario">Blocco di lavoro</button>
+      <button value="evento">Evento</button>
+      <button value="materiale">Materiale</button>
+      <button value="" class="annulla">Annulla</button>
+    </form>
+  </dialog>
 
   <dialog id="modulo">
     <form method="dialog" id="modulo-form">
@@ -32,5 +52,8 @@
   </dialog>
 
   <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+  </script>
 </body>
 </html>
