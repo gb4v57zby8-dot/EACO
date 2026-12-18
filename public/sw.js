@@ -1,7 +1,7 @@
 // Service worker di Lavagna Cantieri.
 // Strategia "prima la rete": i dati sono sempre aggiornati; se in cantiere manca il segnale
 // si mostra l'ultima versione scaricata (in sola consultazione).
-const CACHE = 'lavagna-v2';
+const CACHE = 'lavagna-v3';
 const BASE = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'vendor/supabase-2.120.1.js', 'manifest.webmanifest', 'icone/icona.svg', 'icone/icona-192.png'];
 
 self.addEventListener('install', e => {

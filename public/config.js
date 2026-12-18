@@ -4,6 +4,6 @@
 //   supabaseKey  = chiave "anon" / "publishable" (NON la "service_role" / "secret"!)
 // La chiave anon è pensata per stare nel browser: i dati sono protetti dai permessi del database.
 window.LAVAGNA_CONFIG = {
-  supabaseUrl: '',
-  supabaseKey: '',
+  supabaseUrl: 'https://zarrjrbdmmruerpeiqab.supabase.co',
+  supabaseKey: 'sb_publishable_MCUveKkeD1KD0Y60zjFwgA_Wbj_4tX2',
 };
