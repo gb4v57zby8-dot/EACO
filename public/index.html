@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lavagna Cantieri</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Lavagna Cantieri</h1>
+    <nav>
+      <a href="#lavagna" data-vista="lavagna">Lavagna</a>
+      <a href="#anagrafiche" data-vista="anagrafiche">Cantieri e persone</a>
+    </nav>
+  </header>
+
+  <main id="app"></main>
+
+  <dialog id="modulo">
+    <form method="dialog" id="modulo-form">
+      <h2 id="modulo-titolo"></h2>
+      <div id="modulo-campi"></div>
+      <p class="errore" id="modulo-errore"></p>
+      <div class="azioni">
+        <button type="button" class="pericolo" id="modulo-elimina">Elimina</button>
+        <span class="spazio"></span>
+        <button type="button" id="modulo-annulla">Annulla</button>
+        <button type="submit" class="primario">Salva</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
