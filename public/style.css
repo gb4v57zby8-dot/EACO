@@ -216,3 +216,37 @@ dialog h2 { margin: 0 0 14px; font-size: 19px; color: var(--primario); }
   .azioni { margin: 0 -20px; padding: 12px 20px 16px; }
   .foglio { width: 360px; margin: auto; border-radius: 12px; }
 }
+
+/* ---------- accesso e utente ---------- */
+.barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.utente { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #E9E2DA; min-width: 0; }
+.utente span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40vw; }
+.utente button { min-height: 32px; padding: 4px 10px; font-size: 13px; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.25); color: #fff; }
+body.fuori .menu, body.fuori .fab, body.fuori .utente { display: none !important; }
+body.fuori main { padding-bottom: 24px; }
+body:not([data-ruolo=admin]) .menu { display: none; }
+body:not([data-ruolo=admin]) main { padding-bottom: calc(var(--sicuro-basso) + 90px); }
+body:not([data-ruolo=admin]) .fab { bottom: calc(var(--sicuro-basso) + 16px); }
+.accesso { max-width: 380px; margin: 8vh auto 0; background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 24px 20px; display: grid; gap: 4px; text-align: left; }
+.accesso img { justify-self: center; border-radius: 16px; }
+.accesso h2 { text-align: center; color: var(--primario); margin: 8px 0 12px; font-size: 20px; }
+.accesso .campo input { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--linea); border-radius: 8px; font-size: 16px; }
+.accesso .primario { min-height: 50px; font-size: 17px; margin-top: 4px; }
+.collegamento { border: none; background: none; color: var(--accento); text-decoration: underline; }
+.offline { background: #FFF4D6; border: 1px solid #F0DCA0; color: #6B5310; padding: 8px 12px; border-radius: var(--raggio); margin-bottom: 10px; font-size: 14px; }
+.aiuto { font-size: 13px; color: var(--tenue); margin: 8px 0; }
+fieldset:disabled .chip span { opacity: .7; cursor: default; }
+.campo select:disabled, .campo input:disabled { background: #F4F1EE; color: var(--tenue); }
+.blocco:not(.tocca), .eventi li:not(.tocca), .materiali li:not(.tocca) { cursor: default; }
+span.stato { border: 1px solid var(--linea); display: inline-flex; align-items: center; }
+code { background: #EFE9E3; padding: 1px 5px; border-radius: 4px; }
+@media (min-width: 900px) {
+  .barra { justify-content: flex-start; }
+  .utente { margin-left: auto; }
+  body:not([data-ruolo=admin]) .menu { display: flex; }
+  body:not([data-ruolo=admin]) .menu a[data-vista=anagrafiche] { display: none; }
+}
+.utente { order: 3; }
+.utente span { display: none; }
+@media (min-width: 900px) { .utente span { display: inline; } }
+.accesso p { line-height: 1.5; }

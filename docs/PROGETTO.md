@@ -58,7 +58,7 @@ Costi, ore lavorate, rapportini, notifiche, chat, integrazioni con altri gestion
 | Data | Decisione | Motivo |
 |---|---|---|
 | 18/12/2026 | **Nessun dato precaricato**: cantieri e persone si inseriscono dai moduli. | I nomi della richiesta servivano solo a spiegare come è organizzata la lavagna. |
-| 18/12/2026 | Stack: **Node.js + SQLite integrato (`node:sqlite`) + Express**, frontend in JavaScript semplice senza framework. | Minime dipendenze, nessun database esterno, facile da ospitare su un piccolo server. |
+| 18/12/2026 | Frontend in JavaScript semplice senza framework (nessuna compilazione). ~~Backend Node + SQLite~~ sostituito da Supabase. | Minime dipendenze. |
 | 18/12/2026 | L'app è **principalmente mobile**. | Uso prevalente da smartphone in cantiere. |
 | 18/12/2026 | Forma: **web app installabile (PWA)**, non app nativa da store. | Funziona su iPhone e Android con "Aggiungi a Home", zero costi di store, aggiornamenti immediati, un solo codice per telefono, PC e TV. Eventuale app da store in futuro con Capacitor sulla stessa base. Emergent o simili non necessari. |
 | 18/12/2026 | Progetto spostato da `Etruria-Hack` a **`EACO`**. | Richiesta del titolare. |
@@ -66,9 +66,13 @@ Costi, ore lavorate, rapportini, notifiche, chat, integrazioni con altri gestion
 | 18/12/2026 | Data di ripresa lavori calcolata in automatico dalla fine della chiusura (salta la domenica). | Come "Ripresa lavori 11 gennaio" sulla lavagna. |
 | 18/12/2026 | Su telefono: **un cantiere per schermata**, si scorre col dito o si tocca la scheda colorata; menu in basso; pulsante "+" fisso; moduli a tutto schermo. | Lettura rapida in cantiere con una mano. |
 | 18/12/2026 | Filtro **giorno** (Settimana / Lun…Sab). Dal telefono l'app si apre su **oggi**; da PC sulla settimana intera. | Il team leader vuole sapere subito chi c'è oggi. |
-| 18/12/2026 | Senza segnale l'app mostra l'**ultima versione scaricata** (sola consultazione); le modifiche richiedono connessione. | Semplicità: niente sincronizzazione offline. |
+| 18/12/2026 | Senza segnale l'app mostra l'**ultima versione scaricata** di ogni settimana consultata (sola consultazione); le modifiche richiedono connessione. | Semplicità: niente sincronizzazione offline. |
 | 18/12/2026 | Indirizzo del cantiere apribile in Google Maps. | Utile agli operai in trasferta tra cantieri. |
-| 18/12/2026 | Hosting: **VPS Linux IONOS** (Ubuntu 24.04, data center Germania), sottodominio **lavagna.eacosrl.com**, HTTPS automatico con Caddy, backup notturno. Guida: `docs/MESSA-ONLINE.md`. | Dominio già su IONOS; un solo fornitore; il Web Hosting normale non esegue Node.js. |
+| 18/12/2026 | ~~Hosting su VPS IONOS~~ → sostituito dalla decisione successiva. | — |
+| 18/12/2026 | **Costo zero: Supabase** (database, login, permessi; piano Free, regione Francoforte) + **GitHub Pages** per le pagine, indirizzo **lavagna.eacosrl.com** (CNAME su IONOS). Guida: `docs/MESSA-ONLINE.md`. | Nessun server da acquistare né da mantenere; login già pronto. Contro accettati: dipendenza dal piano gratuito, sospensione dopo inattività, nessun backup scaricabile nel Free. |
+| 18/12/2026 | **Permessi applicati nel database** (Row Level Security + trigger), non solo nell'interfaccia. Ufficio tecnico: crea/modifica eventi e materiali, modifica **solo lavorazioni e note** dei blocchi; **non crea né elimina blocchi**. | Requisito "non può assegnare o spostare le persone": creare un blocco equivale a pianificare. |
+| 18/12/2026 | Nuovi utenti **in attesa** (nessun accesso) finché l'admin non assegna il ruolo; il primo utente creato è admin; deve restare sempre almeno un admin. | Sicurezza anche se le registrazioni restassero aperte per errore. |
+| 18/12/2026 | Utenti creati dall'admin nel pannello Supabase con password provvisoria; ognuno la cambia dall'app. | Il servizio email gratuito di Supabase ha limiti stretti. |
 | 18/12/2026 | **Login e permessi anticipati** prima della messa online; la Fase 2 viene dopo. | Online senza login chiunque con il link potrebbe modificare. |
 
 ### Da confermare
@@ -83,7 +87,7 @@ Costi, ore lavorate, rapportini, notifiche, chat, integrazioni con altri gestion
 
 - [x] **Fase 1** — modello dati, vista Lavagna, moduli (blocchi, eventi, materiali, cantieri, persone, chiusure).
 - [x] **Fase 1b** — interfaccia pensata prima per il telefono + installazione come PWA.
-- [ ] **Fase 3a** — login e permessi (admin / ufficio tecnico / lettura). *Anticipata.*
-- [ ] **Messa online** su VPS IONOS (`deploy/`, `docs/MESSA-ONLINE.md`).
+- [x] **Fase 3a** — login e permessi (admin / ufficio tecnico / lettura) su Supabase. *Anticipata.*
+- [ ] **Messa online** — Supabase + GitHub Pages + DNS IONOS (`docs/MESSA-ONLINE.md`).
 - [ ] **Fase 2** — Calendario persone, modalità TV, copia settimana, trascinamento.
 - [ ] **Fase 3b** — stampa A3 orizzontale, esportazione CSV.

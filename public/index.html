@@ -17,6 +17,7 @@
 <body>
   <header class="barra">
     <h1>Lavagna Cantieri</h1>
+    <div class="utente" id="utente"></div>
     <nav class="menu">
       <a href="#lavagna" data-vista="lavagna"><span class="ico">▦</span>Lavagna</a>
       <a href="#anagrafiche" data-vista="anagrafiche"><span class="ico">⚙</span>Gestione</a>
@@ -51,6 +52,8 @@
     </form>
   </dialog>
 
+  <script src="vendor/supabase-2.120.1.js"></script>
+  <script src="config.js"></script>
   <script src="app.js"></script>
   <script>
     if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'));

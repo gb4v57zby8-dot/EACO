@@ -1,14 +1,10 @@
 {
   "name": "lavagna-cantieri",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Lavagna Cantieri - pianificazione settimanale squadre e cantieri",
-  "main": "server.js",
+  "description": "Lavagna Cantieri - pianificazione settimanale squadre e cantieri (PWA su Supabase)",
   "scripts": {
-    "start": "node --disable-warning=ExperimentalWarning server.js"
+    "start": "node dev-server.js"
   },
-  "engines": { "node": ">=22.13" },
-  "dependencies": {
-    "express": "^5.1.0"
-  }
+  "engines": { "node": ">=18" }
 }
