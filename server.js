@@ -4,6 +4,7 @@ const path = require('path');
 const db = require('./db');
 
 const app = express();
+app.set('trust proxy', 'loopback'); // dietro Caddy sul VPS
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public'), {
   // il service worker e la pagina vanno sempre riletti, così gli aggiornamenti arrivano subito
@@ -193,4 +194,5 @@ app.get('/api/lavagna', h(req => {
 app.use('/api', (req, res) => res.status(404).json({ errore: 'Non trovato' }));
 
 const PORT = Number(process.env.PORT) || 3000;
-app.listen(PORT, () => console.log(`Lavagna Cantieri su http://localhost:${PORT}`));
+const HOST = process.env.HOST || '0.0.0.0'; // sul VPS: 127.0.0.1, raggiungibile solo tramite Caddy (HTTPS)
+app.listen(PORT, HOST, () => console.log(`Lavagna Cantieri su http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`));

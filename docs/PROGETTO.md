@@ -68,6 +68,8 @@ Costi, ore lavorate, rapportini, notifiche, chat, integrazioni con altri gestion
 | 18/12/2026 | Filtro **giorno** (Settimana / Lun…Sab). Dal telefono l'app si apre su **oggi**; da PC sulla settimana intera. | Il team leader vuole sapere subito chi c'è oggi. |
 | 18/12/2026 | Senza segnale l'app mostra l'**ultima versione scaricata** (sola consultazione); le modifiche richiedono connessione. | Semplicità: niente sincronizzazione offline. |
 | 18/12/2026 | Indirizzo del cantiere apribile in Google Maps. | Utile agli operai in trasferta tra cantieri. |
+| 18/12/2026 | Hosting: **VPS Linux IONOS** (Ubuntu 24.04, data center Germania), sottodominio **lavagna.eacosrl.com**, HTTPS automatico con Caddy, backup notturno. Guida: `docs/MESSA-ONLINE.md`. | Dominio già su IONOS; un solo fornitore; il Web Hosting normale non esegue Node.js. |
+| 18/12/2026 | **Login e permessi anticipati** prima della messa online; la Fase 2 viene dopo. | Online senza login chiunque con il link potrebbe modificare. |
 
 ### Da confermare
 - **Trascinamento**: proposta = trascinare le caselle dei giorni (L-M-M-G-V-S) del blocco sulla Lavagna;
@@ -81,5 +83,7 @@ Costi, ore lavorate, rapportini, notifiche, chat, integrazioni con altri gestion
 
 - [x] **Fase 1** — modello dati, vista Lavagna, moduli (blocchi, eventi, materiali, cantieri, persone, chiusure).
 - [x] **Fase 1b** — interfaccia pensata prima per il telefono + installazione come PWA.
+- [ ] **Fase 3a** — login e permessi (admin / ufficio tecnico / lettura). *Anticipata.*
+- [ ] **Messa online** su VPS IONOS (`deploy/`, `docs/MESSA-ONLINE.md`).
 - [ ] **Fase 2** — Calendario persone, modalità TV, copia settimana, trascinamento.
-- [ ] **Fase 3** — login e permessi (admin / ufficio tecnico / lettura), stampa A3 orizzontale, esportazione CSV.
+- [ ] **Fase 3b** — stampa A3 orizzontale, esportazione CSV.
