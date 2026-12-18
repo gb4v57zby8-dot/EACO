@@ -250,3 +250,46 @@ code { background: #EFE9E3; padding: 1px 5px; border-radius: 4px; }
 .utente span { display: none; }
 @media (min-width: 900px) { .utente span { display: inline; } }
 .accesso p { line-height: 1.5; }
+
+/* ===== Vista grande / modalità TV ===== */
+body.tv .barra, body.tv .menu, body.tv #fab { display: none !important; }
+body.tv { background: #F7F4F0; }
+body.tv main#app { max-width: none; padding: 1.2vw 1.4vw; margin: 0; }
+.tv-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.tv-testa h1 { margin: 0; font-size: clamp(20px, 2.6vw, 44px); color: var(--primario); }
+.tv-testa .spazio { flex: 1; }
+.tv-testa small { color: var(--tenue); font-size: clamp(12px, 1vw, 18px); }
+.tv-testa small.tv-offline { color: #9a6b00; font-weight: 600; }
+.tv-testa button, .tv-testa .pulsante { opacity: .55; }
+.tv-testa a.pulsante { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 8px; background: var(--carta); color: var(--primario); text-decoration: none; }
+.tv-testa button:hover, .tv-testa .pulsante:hover { opacity: 1; }
+.tv-testa .freccia { font-size: 1.6em; line-height: 1; padding: 2px 14px; }
+.tv-giorni { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px; }
+.tv-giorni span { text-align: center; padding: 6px 0; border-radius: 6px; background: #EDE7E0; color: var(--primario); font-weight: 600; font-size: clamp(13px, 1.3vw, 24px); }
+.tv-giorni span.oggi { background: var(--primario); color: #fff; }
+.tv-giorni span.chiuso:not(.oggi) { background: repeating-linear-gradient(45deg, #F3E1DE, #F3E1DE 6px, #fff 6px, #fff 12px); }
+.tv-lavagna { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1vw; align-items: start; font-size: clamp(16px, calc(4.2vw / var(--n) + .55vw), 34px); }
+.tv-lavagna .colonna { padding: 0; }
+.tv-lavagna .colonna > header { padding: .5em .7em; border-top-width: .35em; }
+.tv-lavagna .colonna h2 { font-size: 1.15em; }
+.tv-lavagna .colonna h2::before { width: .6em; height: .6em; }
+.tv-lavagna .blocco { cursor: default; margin: .5em 0 0; padding: .55em .7em; border-left-width: .3em; }
+.tv-lavagna .giorni span { font-size: .7em; padding: .15em 0; }
+.tv-lavagna .persone li { font-size: .85em; }
+.tv-lavagna .lavorazioni li, .tv-lavagna .note, .tv-lavagna .nessuno { font-size: .85em; }
+.tv-lavagna .eventi, .tv-lavagna .materiali { margin: .5em 0 0; padding: 0; list-style: none; background: var(--carta); border: 1px solid var(--linea); border-radius: 8px; }
+.tv-lavagna .eventi li, .tv-lavagna .materiali li { font-size: .8em; cursor: default; padding: .45em .7em; }
+.tv-lavagna .stato { cursor: default; font-size: .8em; }
+.tv-lavagna .quando { font-weight: 700; }
+body.tv .vuoto.grande { font-size: clamp(20px, 2.4vw, 40px); }
+@media (max-width: 899px) {
+  body.tv main#app { padding: 10px; }
+  .tv-lavagna { grid-template-columns: 1fr; font-size: 17px; }
+  .tv-testa { flex-wrap: wrap; }
+  .tv-testa h1 { font-size: 19px; order: -1; width: 100%; }
+  .tv-giorni { gap: 3px; }
+  .tv-giorni span { font-size: 11px; }
+  .tv-testa small, .tv-testa [data-azione=tv-schermo], .tv-testa .spazio { display: none; }
+  .tv-testa a.pulsante { margin-left: auto; }
+}
+@media print { body.tv .tv-testa button, body.tv .tv-testa .pulsante { display: none; } }

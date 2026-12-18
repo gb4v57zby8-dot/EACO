@@ -107,6 +107,9 @@ function mostra() {
   let v = vistaCorrente();
   if (v === 'anagrafiche' && !puo.gestione()) v = 'lavagna';
   document.getElementById('fab').hidden = v !== 'lavagna' || !puo.eventiMateriali();
+  document.body.classList.toggle('tv', v === 'tv');
+  if (v === 'tv') return vistaTV();
+  esciDaTV();
   document.querySelectorAll('.menu a').forEach(a => a.classList.toggle('attivo', a.dataset.vista === v));
   if (v === 'anagrafiche') return vistaAnagrafiche().catch(e => { $app.innerHTML = `<p class="errore">${esc(e.message)}</p>`; });
   return vistaLavagna();
@@ -269,6 +272,7 @@ async function vistaLavagna() {
         <strong>${gm(D.lunedi)} – ${gm(D.sabato)}</strong>
         <button class="freccia" data-azione="sett" data-n="7" aria-label="Settimana successiva">›</button>
         <button data-azione="oggi">Oggi</button>
+        <a class="pulsante" href="#tv" title="Lavagna a tutto schermo, solo cantieri con attività">⛶ Vista grande</a>
       </div>
       ${modifica ? `<div class="nuovi solo-desktop">
         ${puo.blocchi() ? '<button class="primario" data-azione="nuovo-blocco">+ Blocco</button>' : ''}
@@ -315,6 +319,9 @@ $app.addEventListener('click', async ev => {
     switch (a) {
       case 'sett': stato.settimana = piu(stato.settimana, Number(el.dataset.n)); stato.giorno = null; return vistaLavagna();
       case 'oggi': stato.settimana = lunedi(oggi()); stato.giorno = oggi(); return vistaLavagna();
+      case 'tv-sett': stato.settimana = piu(stato.settimana, Number(el.dataset.n)); return vistaTV();
+      case 'tv-oggi': stato.settimana = lunedi(oggi()); return vistaTV();
+      case 'tv-schermo': return document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
       case 'giorno': stato.giorno = el.dataset.g || null; return vistaLavagna();
       case 'scheda': { const lav = $app.querySelector('.lavagna'); lav.scrollTo({ left: Number(el.dataset.i) * lav.clientWidth, behavior: 'smooth' }); return; }
       case 'nuovo-blocco': return puo.blocchi() && moduloBlocco({ cantiere_id: Number(el.dataset.cantiere) || undefined });
@@ -341,6 +348,86 @@ $app.addEventListener('click', async ev => {
       case 'profilo': return moduloProfilo(stato.anagrafiche.profili.find(x => x.id === el.dataset.id));
     }
   } catch (e) { alert(e.message); }
+});
+
+// =====================================================================
+// VISTA GRANDE / MODALITÀ TV
+// Tutto schermo, testo grande, nessun pulsante di modifica, solo i cantieri con attività nella settimana.
+// Si aggiorna da sola ogni 5 minuti; dopo 30 minuti senza tocchi torna alla settimana corrente.
+// =====================================================================
+const TV = { timer: null, ultimoTocco: Date.now(), wakeLock: null };
+function esciDaTV() {
+  clearInterval(TV.timer); TV.timer = null;
+  TV.wakeLock?.release().catch(() => {}); TV.wakeLock = null;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+async function vistaTV() {
+  if (!TV.timer) {
+    TV.timer = setInterval(() => {
+      if (vistaCorrente() !== 'tv') return;
+      if (Date.now() - TV.ultimoTocco > 30 * 60e3) stato.settimana = lunedi(oggi());
+      vistaTV();
+    }, 5 * 60e3);
+    // tiene acceso lo schermo dove il browser lo permette
+    navigator.wakeLock?.request('screen').then(w => { TV.wakeLock = w; }).catch(() => {});
+  }
+  let D;
+  try { D = await db.lavagna(stato.settimana); }
+  catch (e) { $app.innerHTML = `<div class="tv-testa"><a class="pulsante" href="#lavagna">✕</a></div><p class="errore">${esc(e.message)}</p>`; return; }
+  const giorni = [0, 1, 2, 3, 4, 5].map(i => piu(D.lunedi, i));
+  const t = oggi();
+  const chiuso = g => D.chiusure.some(c => c.data_inizio <= g && c.data_fine >= g);
+  const persona = Object.fromEntries(D.persone.map(p => [p.id, p]));
+  const attivi = D.cantieri.map(c => ({
+    c,
+    blocchi: D.blocchi.filter(b => b.cantiere_id === c.id),
+    eventi: D.eventi.filter(e => e.cantiere_id === c.id),
+    materiali: D.materiali.filter(m => m.cantiere_id === c.id),
+  })).filter(x => x.blocchi.length || x.eventi.length || x.materiali.length);
+  const aggiornato = new Date(D.nonAggiornato || Date.now()).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+
+  $app.innerHTML = `
+    <div class="tv-testa">
+      <button class="freccia" data-azione="tv-sett" data-n="-7" aria-label="Settimana precedente">‹</button>
+      <h1>Settimana ${gm(D.lunedi)} – ${gm(D.sabato)}</h1>
+      <button class="freccia" data-azione="tv-sett" data-n="7" aria-label="Settimana successiva">›</button>
+      <button data-azione="tv-oggi">Oggi</button>
+      <span class="spazio"></span>
+      <small class="${D.nonAggiornato ? 'tv-offline' : ''}">${D.nonAggiornato ? 'Senza connessione · dati delle ' : 'Aggiornato alle '}${aggiornato}</small>
+      <button data-azione="tv-schermo" title="Schermo intero">⛶</button>
+      <a class="pulsante" href="#lavagna" title="Esci dalla vista grande">✕</a>
+    </div>
+    ${D.chiusure.map(c => {
+      let r = piu(c.data_fine, 1); if (d2(r).getUTCDay() === 0) r = piu(r, 1);
+      return `<div class="chiusura">⛔ <b>${esc(c.descrizione)}</b>: dal ${gm(c.data_inizio)} al ${gm(c.data_fine)} — ripresa lavori ${giorno(r).toLowerCase()} ${gm(r)}</div>`;
+    }).join('')}
+    <div class="tv-giorni">${giorni.map(g => `<span class="${g === t ? 'oggi' : ''} ${chiuso(g) ? 'chiuso' : ''}">${giorno(g)} ${gm(g)}</span>`).join('')}</div>
+    ${attivi.length ? `<div class="tv-lavagna" style="--n:${attivi.length}">
+      ${attivi.map(({ c, blocchi, eventi, materiali }) => `
+        <section class="colonna" style="--c:${esc(c.colore)}">
+          <header><h2>${esc(c.nome)}</h2></header>
+          ${blocchi.map(b => `
+            <article class="blocco">
+              <div class="date">Dal ${gm(b.data_inizio)} al ${gm(b.data_fine)}</div>
+              <div class="giorni">${giorni.map(g => `<span class="${b.data_inizio <= g && b.data_fine >= g ? 'pieno' : ''} ${chiuso(g) ? 'chiuso' : ''} ${g === t ? 'scelto' : ''}">${giorno(g)[0]}</span>`).join('')}</div>
+              ${b.persone.length ? `<ul class="persone">${b.persone.map(pid => persona[pid]).filter(Boolean).sort((x, y) => x.nome.localeCompare(y.nome)).map(p => `<li class="${p.tipo}">${esc(p.nome)}</li>`).join('')}</ul>` : '<p class="nessuno">Nessuna persona assegnata</p>'}
+              ${b.lavorazioni.length ? `<ul class="lavorazioni">${b.lavorazioni.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+              ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}
+            </article>`).join('')}
+          ${eventi.length ? `<ul class="eventi">${eventi.map(e => `<li><span class="quando">${giorno(e.data)} ${gm(e.data)}</span> ${esc(e.descrizione)}${e.ditta ? ` <i>— ${esc(e.ditta)}</i>` : ''}</li>`).join('')}</ul>` : ''}
+          ${materiali.length ? `<ul class="materiali">${materiali.map(m => {
+            const ritardo = m.entro && m.entro < t && m.stato !== 'in_cantiere';
+            return `<li class="${ritardo ? 'ritardo' : ''}"><span class="testo">📦 <span class="quando">${m.entro ? 'entro ' + gm(m.entro) : ''}</span> ${esc(m.descrizione)}</span><span class="stato ${m.stato}">${ETICHETTE.stato[m.stato]}</span></li>`;
+          }).join('')}</ul>` : ''}
+        </section>`).join('')}
+    </div>` : '<p class="vuoto grande">Nessuna attività in programma questa settimana.</p>'}`;
+}
+document.addEventListener('pointerdown', () => { TV.ultimoTocco = Date.now(); }, { passive: true });
+document.addEventListener('keydown', ev => {
+  if (vistaCorrente() !== 'tv') return;
+  TV.ultimoTocco = Date.now();
+  if (ev.key === 'ArrowLeft') { stato.settimana = piu(stato.settimana, -7); vistaTV(); }
+  if (ev.key === 'ArrowRight') { stato.settimana = piu(stato.settimana, 7); vistaTV(); }
 });
 
 // =====================================================================

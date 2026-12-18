@@ -75,6 +75,7 @@ Costi, ore lavorate, rapportini, notifiche, chat, integrazioni con altri gestion
 | 18/12/2026 | Utenti creati dall'admin nel pannello Supabase con password provvisoria; ognuno la cambia dall'app. | Il servizio email gratuito di Supabase ha limiti stretti. |
 | 18/12/2026 | **Login e permessi anticipati** prima della messa online; la Fase 2 viene dopo. | Online senza login chiunque con il link potrebbe modificare. |
 | 18/12/2026 | **Niente dominio IONOS per ora**: indirizzo gratuito `gb4v57zby8-dot.github.io/EACO/`. Utenti: **3** (2 amministratori + sola lettura). | Con 3 persone il passaggio futuro a `lavagna.eacosrl.com` (un record CNAME) costa pochi minuti di reinstallazione. |
+| 18/12/2026 | **Vista grande / modalità TV** (`#tv`): mostra **solo i cantieri con attività nella settimana** (blocchi, eventi o materiali; un materiale in ritardo tiene visibile il cantiere), una settimana per volta con frecce/Oggi (anche frecce della tastiera). Nessun pulsante di modifica, aggiornamento ogni 5 minuti, dopo 30 minuti senza tocchi torna alla settimana corrente, schermo intero e schermo sempre acceso dove il browser lo consente. Accessibile a tutti i ruoli dal pulsante "Vista grande". | Richiesta del titolare: lavagna grande e leggibile da lontano, senza cantieri vuoti. |
 
 ### Da confermare
 - **Trascinamento**: proposta = trascinare le caselle dei giorni (L-M-M-G-V-S) del blocco sulla Lavagna;
@@ -90,5 +91,6 @@ Costi, ore lavorate, rapportini, notifiche, chat, integrazioni con altri gestion
 - [x] **Fase 1b** — interfaccia pensata prima per il telefono + installazione come PWA.
 - [x] **Fase 3a** — login e permessi (admin / ufficio tecnico / lettura) su Supabase. *Anticipata.*
 - [x] **Messa online** — 18/12/2026 su **https://gb4v57zby8-dot.github.io/EACO/** (Supabase + GitHub Pages).
-- [ ] **Fase 2** — Calendario persone, modalità TV, copia settimana, trascinamento.
+- [x] **Modalità TV / vista grande** (18/12/2026).
+- [ ] **Fase 2** — Calendario persone, copia settimana, trascinamento.
 - [ ] **Fase 3b** — stampa A3 orizzontale, esportazione CSV.
