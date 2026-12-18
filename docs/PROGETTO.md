@@ -74,6 +74,7 @@ Costi, ore lavorate, rapportini, notifiche, chat, integrazioni con altri gestion
 | 18/12/2026 | Nuovi utenti **in attesa** (nessun accesso) finché l'admin non assegna il ruolo; il primo utente creato è admin; deve restare sempre almeno un admin. | Sicurezza anche se le registrazioni restassero aperte per errore. |
 | 18/12/2026 | Utenti creati dall'admin nel pannello Supabase con password provvisoria; ognuno la cambia dall'app. | Il servizio email gratuito di Supabase ha limiti stretti. |
 | 18/12/2026 | **Login e permessi anticipati** prima della messa online; la Fase 2 viene dopo. | Online senza login chiunque con il link potrebbe modificare. |
+| 18/12/2026 | **Niente dominio IONOS per ora**: indirizzo gratuito `gb4v57zby8-dot.github.io/EACO/`. Utenti: **3** (2 amministratori + sola lettura). | Con 3 persone il passaggio futuro a `lavagna.eacosrl.com` (un record CNAME) costa pochi minuti di reinstallazione. |
 
 ### Da confermare
 - **Trascinamento**: proposta = trascinare le caselle dei giorni (L-M-M-G-V-S) del blocco sulla Lavagna;
@@ -88,6 +89,6 @@ Costi, ore lavorate, rapportini, notifiche, chat, integrazioni con altri gestion
 - [x] **Fase 1** — modello dati, vista Lavagna, moduli (blocchi, eventi, materiali, cantieri, persone, chiusure).
 - [x] **Fase 1b** — interfaccia pensata prima per il telefono + installazione come PWA.
 - [x] **Fase 3a** — login e permessi (admin / ufficio tecnico / lettura) su Supabase. *Anticipata.*
-- [ ] **Messa online** — Supabase + GitHub Pages + DNS IONOS (`docs/MESSA-ONLINE.md`).
+- [x] **Messa online** — 18/12/2026 su **https://gb4v57zby8-dot.github.io/EACO/** (Supabase + GitHub Pages).
 - [ ] **Fase 2** — Calendario persone, modalità TV, copia settimana, trascinamento.
 - [ ] **Fase 3b** — stampa A3 orizzontale, esportazione CSV.

@@ -1,6 +1,9 @@
 # Messa online — Supabase + GitHub Pages (costo zero)
 
-Risultato: l'app all'indirizzo **https://lavagna.eacosrl.com**, installabile sui telefoni.
+**Stato attuale (18/12/2026): online su https://gb4v57zby8-dot.github.io/EACO/** — passi 1–7 completati,
+dominio IONOS (passo 8) rimandato: con 3 utenti non serve.
+
+Obiettivo finale possibile: l'app all'indirizzo **https://lavagna.eacosrl.com**, installabile sui telefoni.
 Il sito aziendale su `eacosrl.com` e le email **non vengono toccati**.
 
 | Pezzo | Servizio | Costo |
