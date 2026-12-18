@@ -16,8 +16,4 @@ Poi apri http://localhost:3000. I dati sono salvati in `data/lavagna.db`
 
 Al primo avvio l'app è vuota: inserisci cantieri e persone da **Cantieri e persone**.
 
-## Stato
-
-- [x] Fase 1 — modello dati, vista Lavagna, moduli di inserimento (blocchi, eventi, materiali, cantieri, persone, chiusure)
-- [ ] Fase 2 — Calendario persone, modalità TV, copia settimana, trascinamento blocchi
-- [ ] Fase 3 — Login e permessi, stampa A3, esportazione CSV
+Requisiti, decisioni e fasi: vedi [docs/PROGETTO.md](docs/PROGETTO.md).

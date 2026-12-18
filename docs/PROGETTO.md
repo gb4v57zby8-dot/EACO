@@ -1,0 +1,81 @@
+# Lavagna Cantieri — documento di progetto
+
+Web app interna per un'impresa edile (circa 15 operai, 4-6 cantieri attivi contemporaneamente).
+Sostituisce la lavagna bianca in ufficio dove ogni settimana si pianifica **chi va in quale cantiere e cosa fa**.
+
+**Priorità assoluta: semplicità e leggibilità. Niente funzioni oltre quelle elencate.**
+
+---
+
+## 1. Requisiti (richiesta originale)
+
+### Dati
+1. **CANTIERE**: nome, colore (per distinguerlo a colpo d'occhio), indirizzo, attivo sì/no.
+2. **PERSONA**: nome e cognome, tipo (interno / esterno / terzista), attiva sì/no.
+3. **BLOCCO DI LAVORO** (il cuore dell'app, equivale a una colonna della lavagna):
+   cantiere, data inizio e fine, persone assegnate (selezione multipla),
+   lavorazioni (elenco di righe libere, es. "Tracce per elettricista", "Massetto locale caldaia"), note libere.
+4. **EVENTO**: data, cantiere, tipo (arrivo terzista / consegna materiale / sopralluogo / altro),
+   descrizione, ditta o fornitore (es. "Arriva idraulico", "Montatore infissi").
+5. **MATERIALE**: cantiere, descrizione, fornitore, da portare entro (data), stato (da ordinare / ordinato / in cantiere).
+   Se la data è superata e lo stato non è "in cantiere" → evidenziato in rosso.
+6. **CHIUSURA**: periodo di chiusura aziendale (es. ferie natalizie), visibile su tutte le viste.
+
+### Viste
+- **A) LAVAGNA** (principale): una colonna per ogni cantiere attivo, settimana selezionata (lunedì-sabato).
+  In ogni colonna: blocchi di lavoro con date, persone e lavorazioni; sotto, eventi e materiali della settimana.
+  Frecce settimana precedente/successiva e tasto "Oggi".
+- **B) CALENDARIO PERSONE**: righe = persone, colonne = giorni delle prossime 2 settimane.
+  Cella colorata con il colore del cantiere assegnato. Celle vuote ben visibili (persona libera).
+  Avviso se una persona è assegnata a due cantieri lo stesso giorno.
+- **C) MODALITÀ TV**: Lavagna a schermo intero, testo leggibile a 3 metri, senza pulsanti di modifica,
+  aggiornamento automatico ogni 5 minuti. Su uno schermo in magazzino.
+
+### Funzioni
+- Creare e modificare blocchi, eventi e materiali con un modulo semplice; trascinare un blocco per cambiarne le date.
+- **Copia settimana**: duplica i blocchi di una settimana sulla successiva.
+- Stampa / esporta PDF della Lavagna settimanale in **A3 orizzontale**.
+- Esportazione **CSV** di tutti i dati.
+- Funziona bene da smartphone (team leader in cantiere che consultano).
+
+### Utenti e permessi
+- **ADMIN**: tutto, incluso assegnare le persone ai cantieri.
+- **UFFICIO TECNICO**: crea/modifica eventi, materiali e lavorazioni dei blocchi; **non** assegna né sposta le persone.
+- **LETTURA**: solo consultazione (team leader e modalità TV).
+- Login semplice con email e password.
+
+### Formati e grafica
+Date GG/MM, settimana da lunedì, italiano ovunque.
+Grafica pulita e sobria: sfondo chiaro, colore principale **#5C4F45**, accento **#8C7B6B**.
+
+### Fuori perimetro (NON costruire)
+Costi, ore lavorate, rapportini, notifiche, chat, integrazioni con altri gestionali.
+
+---
+
+## 2. Decisioni prese
+
+| Data | Decisione | Motivo |
+|---|---|---|
+| 18/12/2026 | **Nessun dato precaricato**: cantieri e persone si inseriscono dai moduli. | I nomi della richiesta servivano solo a spiegare come è organizzata la lavagna. |
+| 18/12/2026 | Stack: **Node.js + SQLite integrato (`node:sqlite`) + Express**, frontend in JavaScript semplice senza framework. | Minime dipendenze, nessun database esterno, facile da ospitare su un piccolo server. |
+| 18/12/2026 | L'app è **principalmente mobile**. | Uso prevalente da smartphone in cantiere. |
+| 18/12/2026 | Forma: **web app installabile (PWA)**, non app nativa da store. | Funziona su iPhone e Android con "Aggiungi a Home", zero costi di store, aggiornamenti immediati, un solo codice per telefono, PC e TV. Eventuale app da store in futuro con Capacitor sulla stessa base. Emergent o simili non necessari. |
+| 18/12/2026 | Progetto spostato da `Etruria-Hack` a **`EACO`**. | Richiesta del titolare. |
+| 18/12/2026 | Materiali in ritardo e non ancora in cantiere restano visibili anche nelle settimane successive. | Non perderli di vista. |
+| 18/12/2026 | Data di ripresa lavori calcolata in automatico dalla fine della chiusura (salta la domenica). | Come "Ripresa lavori 11 gennaio" sulla lavagna. |
+
+### Da confermare
+- **Trascinamento**: proposta = trascinare le caselle dei giorni (L-M-M-G-V-S) del blocco sulla Lavagna;
+  trascinare blocchi interi nel Calendario persone (dove i giorni sono le colonne).
+- **Avviso doppia assegnazione** anche al salvataggio del blocco (oltre che nel Calendario).
+- **Copia settimana** con blocchi a cavallo di due settimane: proposta = copiare il blocco intero spostato di 7 giorni.
+
+---
+
+## 3. Fasi
+
+- [x] **Fase 1** — modello dati, vista Lavagna, moduli (blocchi, eventi, materiali, cantieri, persone, chiusure).
+- [ ] **Fase 1b** — interfaccia pensata prima per il telefono + installazione come PWA.
+- [ ] **Fase 2** — Calendario persone, modalità TV, copia settimana, trascinamento.
+- [ ] **Fase 3** — login e permessi (admin / ufficio tecnico / lettura), stampa A3 orizzontale, esportazione CSV.
